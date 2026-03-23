@@ -459,8 +459,15 @@ def show_status(args):
     # Find metric column (first column that's not commit/status/description)
     metric_col = [c for c in reader.fieldnames if c not in ('commit', 'status', 'description')][0]
 
+    # Load config for direction
+    config_path = project_dir / 'research.yaml'
+    direction = 'lower'
+    if config_path.exists():
+        config = load_config(str(config_path))
+        direction = config.get('direction', 'lower')
+
     print(f"\n{'─' * 70}")
-    print(f" {project_dir.name} — {len(rows)} experiments")
+    print(f" {project_dir.name} — {len(rows)} experiments ({metric_col}, {direction} is better)")
     print(f"{'─' * 70}")
     print(f" {'#':>3}  {'commit':7}  {metric_col:>12}  {'status':8}  description")
     print(f"{'─' * 70}")
@@ -470,10 +477,15 @@ def show_status(args):
     for i, row in enumerate(rows):
         val = float(row.get(metric_col, 0))
         status = row.get('status', '?')
-        marker = ''
 
         if status == 'keep' and val != 0:
-            if best_val is None or val < best_val:  # TODO: respect direction
+            if best_val is None:
+                best_val = val
+                best_idx = i
+            elif direction == 'lower' and val < best_val:
+                best_val = val
+                best_idx = i
+            elif direction == 'higher' and val > best_val:
                 best_val = val
                 best_idx = i
 
