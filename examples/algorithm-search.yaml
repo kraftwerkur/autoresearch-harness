@@ -1,0 +1,38 @@
+# Algorithm Search
+# Find the fastest implementation for a computational task.
+
+name: algorithm-search
+goal: |
+  Find the fastest algorithm for the target task. The evaluation runs the
+  implementation against a fixed benchmark dataset and measures throughput.
+  All implementations must produce correct output — correctness is verified
+  before timing.
+metric: ops_per_second
+direction: higher
+time_budget: 30
+
+mutable_files:
+  - solution.py   # The algorithm implementation
+
+readonly_files:
+  - evaluate.py   # Benchmark harness with correctness checks
+  - test_data.py  # Benchmark dataset
+
+eval_command: "python evaluate.py"
+
+constraints:
+  - "Do not modify evaluate.py or test_data.py"
+  - "Solution must produce correct output (verified by eval)"
+  - "Only use Python stdlib — no external packages"
+  - "Solution must handle all edge cases in the test data"
+
+extra_instructions: |
+  ## Algorithm research strategies
+
+  - Start with the naive implementation to establish baseline
+  - Try classic algorithmic improvements (divide-and-conquer, dynamic programming, etc.)
+  - Consider data structure choices (arrays vs dicts vs sets vs heaps)
+  - Profile to find the bottleneck before optimizing
+  - Try bit manipulation tricks for integer problems
+  - Consider cache-friendly memory access patterns
+  - NumPy/native operations can dramatically outperform pure Python loops

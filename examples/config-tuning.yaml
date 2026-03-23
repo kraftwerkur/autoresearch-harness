@@ -1,0 +1,37 @@
+# Infrastructure Config Tuning
+# Optimize server/database/cache configuration for throughput.
+
+name: config-tuning
+goal: |
+  Optimize the server configuration for maximum request throughput while
+  keeping p99 latency under the constraint threshold. The eval script runs
+  a load test against the configured service.
+metric: requests_per_second
+direction: higher
+time_budget: 120
+
+mutable_files:
+  - config.py     # Server configuration parameters
+
+readonly_files:
+  - evaluate.py   # Load test runner
+  - server.py     # The server (reads config.py at startup)
+
+eval_command: "python evaluate.py"
+
+constraints:
+  - "Do not modify evaluate.py or server.py"
+  - "p99 latency must stay under 200ms"
+  - "Memory usage must stay under 4GB"
+  - "All config values must be valid (server must start without errors)"
+
+extra_instructions: |
+  ## Config tuning strategies
+
+  - Adjust worker/thread counts relative to CPU cores
+  - Tune buffer sizes and queue depths
+  - Experiment with connection pooling parameters
+  - Try different caching strategies and TTLs
+  - Adjust batch sizes for bulk operations
+  - Consider the tradeoff between throughput and latency
+  - Watch memory — some configs trade memory for speed

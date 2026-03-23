@@ -1,0 +1,38 @@
+# ML Training Optimization (à la autoresearch)
+# Optimize model architecture and training for lowest validation loss.
+
+name: ml-training
+goal: |
+  Get the lowest validation loss on the target dataset within the fixed
+  time budget. Everything in the training script is fair game: model
+  architecture, optimizer, hyperparameters, batch size, learning rate
+  schedule, regularization, data augmentation.
+metric: val_loss
+direction: lower
+time_budget: 300
+
+mutable_files:
+  - train.py      # Model definition, optimizer, training loop
+
+readonly_files:
+  - evaluate.py   # Data loading, validation evaluation
+  - data/         # Training and validation data
+
+eval_command: "python train.py"
+
+constraints:
+  - "Do not modify evaluate.py or the data"
+  - "Training must complete within the time budget"
+  - "VRAM usage should not increase dramatically without justification"
+
+extra_instructions: |
+  ## ML research strategies
+
+  - Establish baseline first — always run unmodified code
+  - Try learning rate changes first (often highest impact)
+  - Experiment with optimizer (AdamW, Muon, SGD+momentum, Lion)
+  - Try architectural changes: depth vs width, attention patterns
+  - Regularization: dropout, weight decay, label smoothing
+  - Learning rate schedules: cosine, linear warmup, OneCycleLR
+  - Batch size interacts with learning rate — adjust together
+  - Simpler is better at equal performance

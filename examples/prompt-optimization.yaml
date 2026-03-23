@@ -1,0 +1,35 @@
+# Prompt Optimization
+# Iterate on system prompts against an eval set to maximize accuracy/quality.
+
+name: prompt-optimization
+goal: |
+  Optimize the system prompt to maximize accuracy on the evaluation dataset.
+  The eval set contains questions with known-correct answers. Your job is to
+  find the prompt phrasing, structure, and instructions that produce the most
+  correct responses from the LLM.
+metric: accuracy
+direction: higher
+time_budget: 60
+
+mutable_files:
+  - prompts.py    # Contains SYSTEM_PROMPT and any formatting logic
+
+readonly_files:
+  - evaluate.py   # Runs prompts against eval set, scores accuracy
+  - eval_data.json  # The evaluation dataset
+
+eval_command: "python evaluate.py"
+
+constraints:
+  - "Do not modify evaluate.py or eval_data.json"
+  - "The system prompt must be under 2000 tokens"
+  - "Do not embed answers or eval data in the prompt"
+
+extra_instructions: |
+  ## Tips for prompt optimization
+
+  - Try different personas, instruction styles, and formatting
+  - Experiment with chain-of-thought vs direct answers
+  - Try few-shot examples (but don't use eval data!)
+  - Consider output format constraints (JSON, numbered lists, etc.)
+  - Small wording changes can have big effects — test variations
