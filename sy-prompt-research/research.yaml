@@ -1,0 +1,37 @@
+# Research project configuration
+# Optimize Spread-Yeet LLM prompts for data enrichment, classification, and generation
+
+name: sy-prompt-research
+goal: "Improve the quality of Spread-Yeet LLM prompts for archetype classification, chart selection, table enrichment, insights generation, SQL generation, and chart explanation"
+metric: quality_score
+direction: higher
+time_budget: 120
+
+mutable_files:
+  - prompts.py
+
+readonly_files:
+  - evaluate.py
+  - test_data.py
+
+eval_command: "python evaluate.py"
+
+constraints:
+  - "Do not modify evaluate.py or test_data.py"
+  - "All prompt functions must maintain the same function signatures"
+  - "Prompts must return plain strings — no API calls in prompts.py"
+  - "Each prompt function takes data context as parameters and returns the formatted prompt string"
+
+extra_instructions: |
+  The prompts.py file contains 7 prompt template functions extracted from Spread-Yeet's server.py.
+  Each function takes structured data (column profiles, schema info, etc.) and returns a formatted
+  prompt string. The evaluate.py script handles the actual Gemini API calls and scoring.
+  
+  Scoring weights: archetype(20), charts(15), narrative(10), enrichment(20), insights(15), sql(15), explanation(5)
+  
+  Key optimization targets:
+  - Archetype classification: must return valid JSON with correct archetype from {kanban,scorecard,directory,catalog,ledger,timeline,grid}
+  - Chart selection: must return valid JSON array with charts using real column names
+  - Enrichment: must return JSON with columns[], summary, and anomalies[]
+  - Insights: must return JSON with 3-5 insights having icon, headline, detail, severity
+  - SQL: must generate valid SQLite SELECT statements with correct column references
